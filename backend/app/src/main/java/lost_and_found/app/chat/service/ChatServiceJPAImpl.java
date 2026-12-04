@@ -86,6 +86,10 @@ public class ChatServiceJPAImpl implements ChatService {
             throw new UserMismatchException("You cannot start a chat with yourself.");
         }
 
+        if (!item.getUser().getId().equals(participant.getId())) {
+            throw new UserMismatchException("You can only start a chat with the person who posted this item.");
+        }
+
         long firstUserId = Math.min(userId, participant.getId());
         long secondUserId = Math.max(userId, participant.getId());
 
