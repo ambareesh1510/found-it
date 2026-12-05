@@ -1,245 +1,193 @@
-# cs3803-lost-and-found
+# Found It (GT Lost and Found)
 
-Lost and Found is a full-stack Georgia Tech lost-and-found application. It combines a React frontend, a Spring Boot backend, and a PostGIS-backed PostgreSQL database for item posts, claims, chat, and location-based search.
+Found It is a lost-and-found application for the Georgia Tech community. People report lost and found items on a map, search for items near a lost item, and message each other about a match. It has a React web app, a Spring Boot backend, and a PostgreSQL database with PostGIS for location search. The same web app runs as an iOS app through Capacitor.
 
-## Stack
+## Documentation
 
-- Frontend: React 19 + Vite + React Router
-- Backend: Java 21 + Spring Boot 4 + Spring Security + JPA
-- Database: PostgreSQL + PostGIS
-- Infrastructure: Docker Compose
-
-## Repository Layout
-
-```text
-.
-├── backend/           Spring Boot application container build
-│   └── app/           backend source, Maven wrapper, and env template
-├── frontend/          React + Vite frontend
-├── postgres/          database initialization and pgAdmin server config
-├── docker-compose.yml
-└── README.md
-```
+| Document | Link |
+| --- | --- |
+| Release notes (version 1.0, features, bugs, known issues) | [docs/release-notes.md](docs/release-notes.md) |
+| Installation guide (prerequisites, build, run, troubleshooting) | [docs/install-guide.md](docs/install-guide.md) |
+| Detailed design document | [docs/Detailed_Design_Document_v2.pdf](docs/Detailed_Design_Document_v2.pdf) |
+| Technical specifications (architecture, API, data model, security) | [docs/README.md](docs/README.md) |
 
 ## Features
 
-- User registration, login, logout, and forgot-password flow
-- Lost/found item creation, editing, deletion, and detail pages
-- Nearby item search using latitude/longitude with PostGIS
-- Claims workflow for item owners and claimants
-- Per-item chat threads and message history
-- User profile and current-session endpoints
-- Google Maps integration in the frontend when an API key is configured
+**Accounts**
+- Registration with email verification, login, logout, and forgot or reset password
+- Google sign-in on the web and in the iOS app
+- Sign in with Apple in the iOS app (needs the Apple setup in the install guide)
+- Account deletion from Settings
 
-## Prerequisites
+**Items**
+- Report a lost item (with an optional reward) or a found item
+- Photos from the camera or photo library in the iOS app, or from a file in the browser
+- Edit and delete your own reports
+- Pick a place on the map, search by place name, or use your current location
+- Owners mark items as resolved, and the other party confirms in chat
 
-- Docker and Docker Compose
-- Node.js 22+ if you want to run the frontend locally
-- Java 21 and Maven-compatible tooling if you want to run the backend locally
+**Searching**
+- Lost search: choose a category, then a place and time. The search is saved on the server, and results are shown only after that. Results are found-item reports within 1 mile and within 12 hours of the declared time.
+- Timeline search: an option to use the device's recent location history
+- Finders can browse open lost reports and contact the owner
 
-## Environment Setup
+**Map**
+- Campus map with item markers and a distance filter
 
-See [install-guide.md](install-guide.md) for extended installation and setup documentation.
+**Messages**
+- Chat threads per item, updated in real time over a WebSocket
+- Claims: a claimant can claim an item, and the owner can accept or reject it
 
-### Backend
+**Profile and settings**
+- Edit profile, including profile image
+- My Items, grouped by lost and found, active and resolved
+- Settings for location access, private profile, and notifications
+- Timeline on or off. When it is on, the app records the device's coarse location every five minutes while open and keeps it on the device for seven days.
 
-Create `backend/app/.env` from `backend/app/.env.template`.
+**Email**
+- Account verification and password-reset emails through Brevo
+- Found-item match emails, sent when Email Updates and Found Item Matches are both on
+
+For the full list of features, known bugs, and open items, see [docs/release-notes.md](docs/release-notes.md).
+
+## Stack
+
+- Frontend: React 19, Vite 7, React Router 7, Capacitor 8 (iOS)
+- Backend: Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA, WebSocket
+- Database: PostgreSQL 18 with PostGIS 3.6
+- Local run: Docker Compose (database, backend, frontend, pgAdmin)
+- Hosting used by the team: Render (backend and static frontend), Neon (PostgreSQL), Brevo (email)
+
+## Repository layout
+
+```text
+.
+├── backend/              Dockerfile and backend/app (Spring Boot source, Maven Wrapper, env template)
+├── frontend/             React and Vite app, Capacitor iOS project in frontend/ios
+├── postgres/             Database setup scripts and pgAdmin server file
+├── docs/                 Install guide, release notes, design document, specifications, task plans
+├── docker-compose.yml    Runs the four local services
+└── README.md
+```
+
+## Quick start (Docker)
+
+You need Git and Docker Desktop. The full instructions are in [docs/install-guide.md](docs/install-guide.md).
 
 ```bash
+git clone https://github.com/ambareesh1510/found-it.git
+cd found-it
 cp backend/app/.env.template backend/app/.env
+cp frontend/.env.example frontend/.env
+# Edit backend/app/.env: set the database password, JWT_HMAC_SECRET_KEY, and the other required values.
+docker compose --env-file backend/app/.env up --build
 ```
 
-Minimum variables to review before running:
+The `--env-file` option is required. The database password is read from `backend/app/.env`.
 
-- `SPRING_DATASOURCE_URL`
-- `SPRING_DATASOURCE_USERNAME`
-- `SPRING_DATASOURCE_PASSWORD`
-- `JWT_HMAC_SECRET_KEY`
-- `JWT_ES256_PRIVATE_KEY_PEM`
-- `JWT_ES256_PUBLIC_KEY_PEM`
-- `JWT_EXPIRATION_TIME`
-- `DEV_HOSTNAME`
-- `PROD_HOSTNAME`
-- `GOOGLE_OAUTH2_CLIENT_ID`
-- `GOOGLE_OAUTH2_CLIENT_SECRET`
-- `GOOGLE_CLIENT_IDS`
-- `NATIVE_ORIGINS`
-- `BREVO_API_KEY`
-- `EMAIL_FROM`
+| Service | Address |
+| --- | --- |
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:8080 (check with http://localhost:8080/test) |
+| pgAdmin | http://localhost:5050 |
+| PostgreSQL | localhost:5432 |
 
-Notes:
+## Running without Docker
 
-- The template uses `postgres` as the database hostname, which is correct for Docker Compose.
-- Replace any checked-in placeholder or real credentials with your own local values.
-- HMAC is used to simplify local development; ES256 keys are intended for production-style setups.
-
-### Frontend
-
-Create `frontend/.env` if you want Google Maps enabled.
+**Frontend with the backend in Docker** (for frontend development):
 
 ```bash
-echo "VITE_GOOGLE_MAPS_API_KEY=your_key_here" > frontend/.env
-```
-
-Without that key, the app still runs, but map-based picking/search UI will be limited.
-
-## Running With Docker
-
-From the repository root:
-
-```bash
-docker compose up --build
-```
-
-Services:
-
-- Frontend: `http://localhost:5173`
-- Backend: `http://localhost:8080`
-- PostgreSQL/PostGIS: `localhost:5432`
-- pgAdmin: `http://localhost:5050`
-
-Docker service names:
-
-- Database: `postgres`
-- Backend container: `laf-backend`
-- Frontend container: `frontend`
-
-## Running Locally
-
-### Frontend only
-
-Use this mode if the backend is already running in Docker or on your host at `http://localhost:8080`.
-
-```bash
+docker compose --env-file backend/app/.env up -d postgres laf-backend
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-The frontend code currently calls the backend at `http://localhost:8080` for session and auth requests.
+**Backend on your computer** needs JDK 21 and a PostGIS database. Spring Boot does not read `.env` files, so export the variables first. The install guide explains the details.
 
-### Backend only
+## Configuration
 
-If you run the backend outside Docker, make sure PostgreSQL/PostGIS is available and update `backend/app/.env` if `postgres` is not the correct hostname.
+Copy both templates, then fill in the values:
 
-```bash
-cd backend/app
-./mvnw spring-boot:run
-```
+- `backend/app/.env` from `backend/app/.env.template`. Required values include the datasource settings, `JWT_HMAC_SECRET_KEY`, `JWT_EXPIRATION_TIME` (`86400000` for one day), `DEV_HOSTNAME`, `PROD_HOSTNAME`, and the Google client settings. Email needs `BREVO_API_KEY` and `EMAIL_FROM`.
+- `frontend/.env` from `frontend/.env.example`. Maps, Google, and Apple values are optional for local use.
 
-## Deployment
+Every variable is listed in the install guide, Section 5. Never commit these files.
 
-Production uses three hosted services. The backend runs on Render, the database runs on Neon, and account emails go through Brevo. The web frontend is not hosted yet. The iOS app is built with Capacitor and calls the Render backend.
+Google sign-in, Google Maps, and iOS builds each need a short setup in Google Cloud or Xcode. The install guide covers each one in Section 8.
+
+## iOS app
+
+The iOS app is the web app built with `npm run build`, copied into the Xcode project with `npx cap sync ios`, and run from Xcode. After any frontend change, run both commands again and press Cmd+R in Xcode.
+
+Apple App Store and TestFlight distribution is not complete. We will address it in the week of December 7, 2026. See the release notes.
+
+## Deployment (team's hosted version)
 
 | Part | Service | Notes |
 | --- | --- | --- |
-| Backend | Render (Docker web service) | Builds from this GitHub repo. Free tier sleeps when idle, so the first request can be slow. |
-| Database | Neon (PostgreSQL) | PostGIS is enabled by the init script. |
-| Email | Brevo (HTTPS API) | Render blocks SMTP ports, so email is sent over HTTPS. |
+| Backend | Render, Docker web service | Root directory `backend`, Dockerfile `./Dockerfile`. Set `SERVER_PORT=10000` and `SPRING_PROFILES_ACTIVE=prod`. The free plan sleeps when idle. |
+| Frontend | Render, static site | Root directory `frontend`, build command `npm ci && npm run build`, publish directory `dist`. Add a rewrite from `/*` to `/index.html`. Set the `VITE_*` variables in the site's environment. |
+| Database | Neon (PostgreSQL with PostGIS) | Run `postgres/01-init.sql`, then `postgres/02-timeline-search.sql`, then `postgres/03-user-settings.sql` on an empty database. |
+| Email | Brevo (HTTPS API) | Render blocks SMTP ports, so email uses the HTTPS API. Use an `xkeysib-` key and a verified sender. |
 
-### Backend on Render
+Enter each backend value in the Render dashboard. Do not copy `.env` files to Render. Changing a Render environment variable triggers a new deploy. On the backend, set `FRONTEND_URL` to the frontend address so that verification and reset links point to it.
 
-1. Create a new Web Service from the GitHub repo.
-2. Set the runtime to Docker, the root directory to `backend`, and the Dockerfile path to `./Dockerfile`.
-3. Add the environment variables from `backend/app/.env.template`. On Render, set `SPRING_PROFILES_ACTIVE=prod`, which uses the ES256 keys. Set `SERVER_PORT=10000`, which the service listens on.
-4. Deploy. Changing an environment variable triggers a new deploy. Check that `GET /items` returns `200`.
+## Search defaults
 
-Do not copy `.env` files to Render. Enter each value in the Render dashboard.
+- Lost search radius: 1 mile (1609 m)
+- Lost search window: 12 hours before and after the declared time
+- Timeline search radius: about half a mile (805 m)
 
-### Database on Neon
+These are the current defaults in `frontend/src/core/lostSearch.js`.
 
-1. Create a Neon project and a database named `lost_and_found`.
-2. In the Neon SQL editor, run `postgres/01-init.sql`, then `postgres/02-timeline-search.sql`. Run them in this order on an empty database.
-3. Set `SPRING_DATASOURCE_URL` to `jdbc:postgresql://<host>/lost_and_found?sslmode=require`. Use the host from Neon. Set `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` to the Neon role's values.
+## API summary
 
-If you reset the Neon password, update `SPRING_DATASOURCE_PASSWORD` on Render and redeploy. Otherwise the backend fails with `password authentication failed`.
+The full request and response contracts are in [docs/api.md](docs/api.md).
 
-### Email on Brevo
-
-1. In Brevo, go to SMTP & API, then API keys, and create a key. It starts with `xkeysib-`. An `xsmtpsib-` key is an SMTP key and gets rejected by the HTTPS API.
-2. In Brevo, go to Senders and verify the sender address.
-3. Set `BREVO_API_KEY` to the API key and `EMAIL_FROM` to `GT Lost and Found <your-verified-address>`.
-
-Verification and password-reset links point at `FRONTEND_URL`. Set it to the frontend URL you use, or to `http://localhost:5173` when testing against a local frontend.
-
-### Frontend
-
-- The iOS build reads `VITE_API_URL`, which should be the Render backend URL. Run `npm run build` and `npx cap sync ios` after changing it, since Vite bakes the value into the bundle.
-- When the web frontend is hosted, set `FRONTEND_URL` and `PROD_HOSTNAME` on Render to its URL.
-
-## API Summary
-
-### Auth
-
+**Auth**
 - `GET /test`
-- `POST /auth/register`
-- `POST /auth/forgot-password`
-- `POST /auth/login`
-- `POST /auth/logout`
+- `POST /auth/register`, `POST /auth/verify`, `POST /auth/resend-verification`
+- `POST /auth/login`, `POST /auth/logout`
+- `POST /auth/forgot-password`, `POST /auth/reset-password`
+- `POST /auth/google`, `POST /auth/apple` (native sign-in)
 
-### Users
-
-- `GET /users/me`
+**Users**
+- `GET /users/me`, `PUT /users/me`, `DELETE /users/me`
+- `GET /users/me/settings`, `PUT /users/me/settings`
 - `GET /users/{userId}`
 
-### Items
+**Items**
+- `POST /items`, `GET /items`, `GET /items/{itemId}`, `PATCH /items/{itemId}`, `DELETE /items/{itemId}`
+- `GET /items/nearby?lon=&lat=&radiusMeters=`
+- `POST /items/{itemId}/confirm-resolution`
 
-- `POST /items`
-- `PATCH /items/{itemId}`
-- `DELETE /items/{itemId}`
-- `GET /items/{itemId}`
-- `GET /items`
-- `GET /items/nearby`
-- `GET /items/{itemId}/claims`
+**Searches**
+- `POST /searches/lost`
 
-### Claims
+**Claims**
+- `POST /claims`, `DELETE /claims/{claimId}`
+- `PATCH /claims/{claimId}/accept`, `PATCH /claims/{claimId}/reject`
+- `GET /items/{itemId}/claims`, `GET /claims/me`
 
-- `POST /claims`
-- `DELETE /claims/{claimId}`
-- `PATCH /claims/{claimId}/accept`
-- `PATCH /claims/{claimId}/reject`
-- `GET /claims/me`
+**Chat**
+- `POST /chat/ws-ticket`, a short-lived ticket for the WebSocket
+- `WebSocket /ws/chat`
+- `GET /chat/threads`, `POST /chat/threads`, `POST /chat/items/{itemId}/thread`
+- `GET /chat/threads/{threadId}/messages`, `POST /chat/threads/{threadId}/messages`
 
-### Chat
+`GET /items` accepts the optional query parameters `status`, `category`, `userId`, and `postType`.
 
-- `GET /chat/threads`
-- `GET /chat/threads?itemId={itemId}`
-- `POST /chat/threads`
-- `GET /chat/threads/{threadId}/messages`
-- `POST /chat/threads/{threadId}/messages`
+## Testing
 
-## Query Parameters
+```bash
+# Backend (needs JDK 21, or use the Docker command in the install guide)
+cd backend/app && ./mvnw test
 
-### `GET /items`
+# Frontend
+cd frontend && npm test && npm run lint && npm run build
+```
 
-All filters are optional:
+## Security
 
-- `status`
-- `category`
-- `userId`
-
-Examples:
-
-- `/items`
-- `/items?status=OPEN`
-- `/items?category=Bags`
-- `/items?userId=12`
-- `/items?status=RESOLVED&category=Electronics`
-
-### `GET /items/nearby`
-
-Required query params:
-
-- `lon`
-- `lat`
-- `radiusMeters`
-
-Example:
-
-- `/items/nearby?lon=-84.3963&lat=33.7756&radiusMeters=500`
-
-## Development Notes
-
-- The root `package.json` is not the main app entry point; frontend dependencies live in `frontend/package.json`.
-- `frontend/README.md` is outdated and should not be treated as the source of truth.
-- The backend stores auth in an `access_token` HTTP-only cookie.
+Secrets come from `backend/app/.env` and `frontend/.env`, which are not committed. See [docs/security.md](docs/security.md) for the auth model, CORS settings, and known weaknesses.
