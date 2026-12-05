@@ -5,7 +5,7 @@ to work**; `docs/` describes **what the system is**. Do not duplicate specificat
 
 ## Where the specifications live
 
-Read [`docs/README.md`](docs/README.md) first; it indexes everything. Load the specific
+Read [`docs/specifications.md`](docs/specifications.md) first; it indexes everything. Load the specific
 documents your task touches:
 
 | Topic | File |

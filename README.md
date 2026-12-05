@@ -9,7 +9,7 @@ Found It is a lost-and-found application for the Georgia Tech community. People 
 | Release notes (version 1.0, features, bugs, known issues) | [docs/release-notes.md](docs/release-notes.md) |
 | Installation guide (prerequisites, build, run, troubleshooting) | [docs/install-guide.md](docs/install-guide.md) |
 | Detailed design document | [docs/Detailed_Design_Document_v2.pdf](docs/Detailed_Design_Document_v2.pdf) |
-| Technical specifications (architecture, API, data model, security) | [docs/README.md](docs/README.md) |
+| Technical specifications (architecture, API, data model, security) | [docs/specifications.md](docs/specifications.md) |
 
 ## Features
 
