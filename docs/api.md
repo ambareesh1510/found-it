@@ -42,6 +42,20 @@ session. See [data-model.md](data-model.md#user_settings-built).
 current token, and revokes any Sign in with Apple link at Apple (best-effort; a failure is logged and does not block deletion). The row and its posts, claims, and threads stay. `401` without a session.
 See [security.md](security.md#data-handling--privacy).
 
+## Notifications — `/notifications`
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/notifications/device-token` | `DeviceTokenDTO { token, platform? }`. Registers/refreshes the caller's APNs device token (upsert by token; `platform` defaults to `ios`). `204`. `400` blank token; `401` without a session. |
+| DELETE | `/notifications/device-token` | `DeviceTokenDTO { token }`. Removes the token, but only if it belongs to the caller (sent on logout). `204`; `401` without a session. |
+
+Push is delivered to these tokens for two events: a **Found Item Matches** alert (gated on
+`found_item_matches && push_notifications`, carrying no found-item detail) and a **new chat message**
+to an offline recipient (gated on `push_notifications`). See
+[task-006](tasks/task-006-push-notifications.md) and [security.md](security.md). APNs reuses the Sign
+in with Apple key, so it is disabled until the `APPLE_*` key vars are set; until then sends are logged,
+not delivered.
+
 ## Items — `/items`
 
 | Method | Path | Auth | Notes |

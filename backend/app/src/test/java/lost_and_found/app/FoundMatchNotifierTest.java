@@ -17,6 +17,7 @@ import lost_and_found.app.shared.domain.User;
 import lost_and_found.app.shared.domain.UserSettings;
 import lost_and_found.app.shared.infra.UserSettingsRepository;
 import lost_and_found.app.test_implementations.EmailServiceTest;
+import lost_and_found.app.test_implementations.RecordingPushService;
 import lost_and_found.app.test_implementations.TestItemPostRepository;
 import lost_and_found.app.test_implementations.UserSettingsRepositoryTest;
 
@@ -27,6 +28,7 @@ class FoundMatchNotifierTest {
     private TestItemPostRepository items;
     private UserSettingsRepository settings;
     private EmailServiceTest email;
+    private RecordingPushService push;
     private FoundMatchNotifier notifier;
     private final PointUtil pointUtil = new PointUtil();
     private final Point center = pointUtil.create(-84.39, 33.77);
@@ -37,15 +39,21 @@ class FoundMatchNotifierTest {
         items = new TestItemPostRepository();
         settings = UserSettingsRepositoryTest.inMemory();
         email = new EmailServiceTest();
-        notifier = new FoundMatchNotifier(items, settings, email);
+        push = new RecordingPushService();
+        notifier = new FoundMatchNotifier(items, settings, email, push);
     }
 
     /** Creates a user with the given alert settings and an open LOST "Keys" report at the center point. */
     private User owner(String name, boolean foundMatches, boolean emailUpdates) {
+        return owner(name, foundMatches, emailUpdates, true);
+    }
+
+    /** As {@link #owner(String, boolean, boolean)} but with explicit push-notification setting. */
+    private User owner(String name, boolean foundMatches, boolean emailUpdates, boolean pushNotifications) {
         User user = User.builder().id(nextUserId++).username(name).email(name + "@test.com").enabled(true).build();
         settings.save(UserSettings.builder()
             .user(user).userId(user.getId())
-            .foundItemMatches(foundMatches).emailUpdates(emailUpdates).build());
+            .foundItemMatches(foundMatches).emailUpdates(emailUpdates).pushNotifications(pushNotifications).build());
         saveLostReport(user, "Keys — " + name);
         return user;
     }
@@ -125,5 +133,37 @@ class FoundMatchNotifierTest {
 
         assertFalse(email.foundMatchRecipients().contains(eve.getEmail()));
         assertTrue(email.foundMatchRecipients().contains(frank.getEmail()), "a failure for one recipient must not block others");
+    }
+
+    @Test
+    void pushesAnEligibleOwnerWithNoFoundItemDetail() {
+        User gwen = owner("gwen", true, false, true);  // email off, push on
+
+        run();
+
+        assertTrue(push.pushedUserIds().contains(gwen.getId()));
+        RecordingPushService.Push sent = push.lastPushTo(gwen.getId());
+        // The nudge references only the recipient's own report; it must carry no found-item fields.
+        assertTrue(sent.body().contains("Keys — gwen"), "references the owner's own report");
+        assertFalse(sent.body().toLowerCase().contains("finder"), "must not name the finder");
+        assertEquals("found_match", sent.data().get("type"));
+    }
+
+    @Test
+    void skipsPushWhenPushNotificationsOff() {
+        User heidi = owner("heidi", true, false, false);  // found-match on, push off
+
+        run();
+
+        assertFalse(push.pushedUserIds().contains(heidi.getId()));
+    }
+
+    @Test
+    void skipsPushWhenFoundItemMatchesOff() {
+        User ivan = owner("ivan", false, false, true);  // event off, push on
+
+        run();
+
+        assertFalse(push.pushedUserIds().contains(ivan.getId()));
     }
 }

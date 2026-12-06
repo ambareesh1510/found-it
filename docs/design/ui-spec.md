@@ -118,8 +118,10 @@ Grouped toggle rows, each with a label and one explanatory line. **Privacy & Loc
 Location Access (on), Private Profile (off). **Notifications**: Push Notifications,
 Lost Item Alerts, Found Item Matches, Notification Sound (all on), Email Updates (off).
 Defaults shown are the intended defaults. **Found Item Matches** is delivered as an email alert
-(only when **Email Updates** is also on); the other notification toggles are stored preferences
-with no delivery wired up yet.
+(when **Email Updates** is also on) and as a push alert (when **Push Notifications** is on). New
+**chat messages** also push the recipient when they are offline, gated on **Push Notifications**.
+Push needs the native app and APNs credentials (see [task-006](../tasks/task-006-push-notifications.md));
+**Lost Item Alerts** and **Notification Sound** remain stored preferences with no delivery wired up yet.
 
 ## Interaction rules
 

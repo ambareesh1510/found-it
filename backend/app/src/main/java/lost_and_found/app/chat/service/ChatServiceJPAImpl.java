@@ -31,19 +31,22 @@ public class ChatServiceJPAImpl implements ChatService {
     private final ItemPostRepository itemPostRepository;
     private final UserRepository userRepository;
     private final ChatRealtimeBroadcaster chatRealtimeBroadcaster;
+    private final ChatMessageNotifier chatMessageNotifier;
 
     public ChatServiceJPAImpl(
         ChatThreadRepository chatThreadRepository,
         ChatMessageRepository chatMessageRepository,
         ItemPostRepository itemPostRepository,
         UserRepository userRepository,
-        ChatRealtimeBroadcaster chatRealtimeBroadcaster
+        ChatRealtimeBroadcaster chatRealtimeBroadcaster,
+        ChatMessageNotifier chatMessageNotifier
     ) {
         this.chatThreadRepository = chatThreadRepository;
         this.chatMessageRepository = chatMessageRepository;
         this.itemPostRepository = itemPostRepository;
         this.userRepository = userRepository;
         this.chatRealtimeBroadcaster = chatRealtimeBroadcaster;
+        this.chatMessageNotifier = chatMessageNotifier;
     }
 
     @Transactional(readOnly = true)
@@ -141,6 +144,10 @@ public class ChatServiceJPAImpl implements ChatService {
         thread.setUpdatedAt(saved.getSentAt());
         chatThreadRepository.save(thread);
         chatRealtimeBroadcaster.broadcastNewMessage(thread, saved);
+
+        // Push the recipient (the thread's other participant) if they are offline. Async + best-effort.
+        User recipient = Long.compare(thread.getUser1().getId(), userId) == 0 ? thread.getUser2() : thread.getUser1();
+        chatMessageNotifier.notifyNewMessage(recipient.getId(), sender.getUsername(), trimmedMessage);
 
         return toMessageResponse(saved, userId);
     }

@@ -45,7 +45,7 @@ class ItemServiceJPAImplTest {
 
         // Records invocations instead of running the match query / sending email.
         lost_and_found.app.items.service.FoundMatchNotifier notifier =
-            new lost_and_found.app.items.service.FoundMatchNotifier(null, null, null) {
+            new lost_and_found.app.items.service.FoundMatchNotifier(null, null, null, null) {
                 @Override
                 public void notifyForFoundItem(String category, org.locationtech.jts.geom.Point location, Long finderUserId) {
                     notifiedCategories.add(category);

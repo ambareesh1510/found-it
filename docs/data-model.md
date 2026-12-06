@@ -70,7 +70,16 @@ defaults: `location_access` (true), `private_profile` (false), `push_notificatio
 `lost_item_alerts` (true), `found_item_matches` (true), `notification_sound` (true),
 `email_updates` (false). `private_profile` is enforced server-side: when true, the user's
 `posterUsername` is withheld from non-owner viewers in item responses and in `GET /users/{id}`.
-The notification toggles are stored preferences only — no push/email is sent yet.
+`found_item_matches` drives the email alert (with `email_updates`) and the push alert (with
+`push_notifications`); `push_notifications` also gates chat-message push. The remaining toggles
+(`lost_item_alerts`, `notification_sound`) are stored preferences only — nothing is sent for them yet.
+
+### `device_tokens`
+APNs device tokens for push. One row per device token (`token` is `UNIQUE`); a user may have
+several. `user_id` is a FK → `users(id)` `ON DELETE CASCADE`, so deleting an account removes its
+tokens. Columns: `id` (identity PK), `user_id`, `token`, `platform` (`'ios'`), `created_at`,
+`last_seen_at`. Lives in `postgres/04-device-tokens.sql`; also created from the entity by
+`ddl-auto: update` on existing databases. See [task-006](tasks/task-006-push-notifications.md).
 
 ## Relationships
 
@@ -78,6 +87,7 @@ The notification toggles are stored preferences only — no push/email is sent y
 users 1──* item_posts
       │                 1──* item_claims
       │                 1──* chat_threads 1──* chat_messages
+      │                 1──* device_tokens
       └──* jwt_token_blacklist
 ```
 

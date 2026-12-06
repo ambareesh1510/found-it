@@ -50,3 +50,14 @@ app:
     team-id: ${APPLE_TEAM_ID:}
     key-id: ${APPLE_KEY_ID:}
     private-key-pem: ${APPLE_PRIVATE_KEY_PEM:}
+  apns:
+    # Apple Push Notification service. Reuses the same Apple key as Sign in with Apple (one key with
+    # both services enabled), so the credentials come from the APPLE_* vars. Push is disabled (sends
+    # are logged, not sent) until those are set. Never commit the .p8 key.
+    key-id: ${APPLE_KEY_ID:}
+    team-id: ${APPLE_TEAM_ID:}
+    private-key-pem: ${APPLE_PRIVATE_KEY_PEM:}
+    # The app bundle id (APNs topic).
+    topic: ${APNS_TOPIC:com.gtcapstone.foundit}
+    # sandbox for the simulator and development builds; https://api.push.apple.com for TestFlight/App Store.
+    host: ${APNS_HOST:https://api.sandbox.push.apple.com}

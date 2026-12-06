@@ -28,6 +28,7 @@ import FoundListPage from './features/found/FoundListPage';
 import ReportFoundPage from './features/found/ReportFoundPage';
 import './ui/flows.css';
 import { startTimelineCapture } from './platform/locationTimeline';
+import { registerPushNotifications, unregisterPushNotifications } from './platform/pushNotifications';
 
 async function fetchCurrentUser() {
   const response = await authFetch(`${API_BASE_URL}/users/me`, {
@@ -74,7 +75,15 @@ function AppRoutes({ onLoginSuccess }) {
     return startTimelineCapture(user.id, (error) => console.warn('Timeline capture failed:', error.message));
   }, [user?.id]);
 
+  // Register this device for push once signed in (native app only; a no-op on the web).
+  useEffect(() => {
+    if (!user?.id) return;
+    registerPushNotifications();
+  }, [user?.id]);
+
   const handleLogout = async () => {
+    // Remove this device's push token while the session is still valid.
+    await unregisterPushNotifications();
     try {
       await authFetch(`${API_BASE_URL}/auth/logout`, {
         method: 'POST',

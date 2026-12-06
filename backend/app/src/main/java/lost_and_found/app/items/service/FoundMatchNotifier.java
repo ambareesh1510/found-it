@@ -2,6 +2,7 @@ package lost_and_found.app.items.service;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.locationtech.jts.geom.Point;
@@ -14,13 +15,17 @@ import org.springframework.transaction.annotation.Transactional;
 import lost_and_found.app.items.domain.ItemPost;
 import lost_and_found.app.items.infra.ItemPostRepository;
 import lost_and_found.app.shared.domain.User;
+import lost_and_found.app.shared.domain.UserSettings;
 import lost_and_found.app.shared.infra.UserSettingsRepository;
 import lost_and_found.app.shared.service.EmailService;
+import lost_and_found.app.shared.service.PushService;
 
 /**
- * Emails the owners of open LOST reports that a newly posted FOUND item may match (the Settings
- * "Found Item Matches" alert). Runs asynchronously so posting a found item never blocks on or
- * fails because of email. The email carries no found-item detail — see {@link EmailService}.
+ * Notifies the owners of open LOST reports that a newly posted FOUND item may match (the Settings
+ * "Found Item Matches" alert), over two channels: email (gated on {@code email_updates}) and push
+ * (gated on {@code push_notifications}). Runs asynchronously so posting a found item never blocks on
+ * or fails because of a notification. Neither channel carries any found-item detail — the nudge
+ * references only the recipient's own lost report (see {@link EmailService} and docs/security.md).
  */
 @Service
 public class FoundMatchNotifier {
@@ -33,15 +38,18 @@ public class FoundMatchNotifier {
     private final ItemPostRepository itemPostRepository;
     private final UserSettingsRepository settingsRepository;
     private final EmailService emailService;
+    private final PushService pushService;
 
     public FoundMatchNotifier(
         ItemPostRepository itemPostRepository,
         UserSettingsRepository settingsRepository,
-        EmailService emailService
+        EmailService emailService,
+        PushService pushService
     ) {
         this.itemPostRepository = itemPostRepository;
         this.settingsRepository = settingsRepository;
         this.emailService = emailService;
+        this.pushService = pushService;
     }
 
     /**
@@ -63,27 +71,41 @@ public class FoundMatchNotifier {
         log.debug("found-match check: category={}, finder={}, {} candidate report(s)",
             category, finderUserId, matches.size());
 
-        Set<Long> emailed = new HashSet<>();
+        Set<Long> processed = new HashSet<>();
         for (ItemPost lostReport : matches) {
             User owner = lostReport.getUser();
             if (owner == null || owner.getId() == null) continue;
             if (owner.getId().equals(finderUserId)) continue;   // defensive; SQL already excludes
-            if (!emailed.add(owner.getId())) continue;          // one email per owner
-            if (!isEligible(owner.getId())) continue;
+            if (!processed.add(owner.getId())) continue;        // one notification per owner
 
-            try {
-                emailService.sendFoundMatchEmail(owner.getEmail(), lostReport.getTitle());
-            } catch (Exception e) {
-                // Best-effort: log and keep notifying the rest.
-                log.warn("Found-match email to user {} failed: {}", owner.getId(), e.getMessage());
+            UserSettings settings = settingsRepository.findById(owner.getId()).orElse(null);
+            if (settings == null || !settings.isFoundItemMatches()) continue;  // event toggle off / no row
+
+            // Email channel: gated on Email Updates.
+            if (settings.isEmailUpdates()) {
+                try {
+                    emailService.sendFoundMatchEmail(owner.getEmail(), lostReport.getTitle());
+                } catch (Exception e) {
+                    // Best-effort: log and keep notifying the rest.
+                    log.warn("Found-match email to user {} failed: {}", owner.getId(), e.getMessage());
+                }
+            }
+
+            // Push channel: gated on the master Push Notifications toggle. No found-item detail.
+            if (settings.isPushNotifications()) {
+                pushService.sendToUser(owner.getId(), PUSH_TITLE, pushBody(lostReport.getTitle()),
+                    Map.of("type", "found_match"));
             }
         }
     }
 
-    /** Eligible when both the event toggle and the email-channel toggle are on. Missing row = not eligible. */
-    private boolean isEligible(Long userId) {
-        return settingsRepository.findById(userId)
-            .map(s -> s.isFoundItemMatches() && s.isEmailUpdates())
-            .orElse(false);
+    private static final String PUSH_TITLE = "A found item may match your lost report";
+
+    /** Push body: references only the recipient's own report title, never the found item. */
+    private static String pushBody(String lostReportTitle) {
+        String ref = (lostReportTitle == null || lostReportTitle.isBlank())
+            ? "one of your lost reports"
+            : "“" + lostReportTitle + "”";
+        return "Open the app and run your search for " + ref + " to check for a match.";
     }
 }

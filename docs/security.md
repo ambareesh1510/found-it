@@ -92,6 +92,13 @@ as a security regression.
   own report title and a link back into the declared-search flow. This keeps the alert from
   becoming a side channel around the anti-false-claim gate. Any change to the email body must
   preserve this; `EmailServiceContentTest` guards it.
+- **Found-match push alerts carry no found-item detail either.** The same event also pushes the
+  owner (gated on `found_item_matches && push_notifications`). Like the email, the push references
+  only the recipient's own report title and never the found item — the same anti-false-claim rule.
+  `FoundMatchNotifierTest` asserts the push body carries no found-item fields. Chat-message pushes
+  are different: they go between two users who already share a thread, so a short message preview is
+  allowed (the content is the participants' own data), and are sent only when the recipient is
+  offline and `push_notifications` is on.
 - **Private Profile** (Settings, default off) hides the user's name from public listings.
   Enforced server-side in `ItemMapper` (a non-owner viewer gets `posterUsername = null`) and in
   `GET /users/{id}` (username withheld from anyone but the user). The poster id is kept so chat
@@ -125,7 +132,11 @@ All secrets come from `backend/app/.env` and `frontend/.env`, which are never co
 Native-app settings (not secret, but required): `NATIVE_ORIGINS` (the iOS web view origin, `app://localhost`
 while `server.iosScheme` is `app` in `capacitor.config.json`), `EMAIL_FROM` (the verified Brevo sender), `GOOGLE_CLIENT_IDS` (web and iOS client ids,
 comma-separated), `APPLE_BUNDLE_IDS` (the iOS bundle id). Sign in with Apple revocation also needs `APPLE_TEAM_ID`,
-`APPLE_KEY_ID`, and `APPLE_PRIVATE_KEY_PEM` (the `.p8` key contents; a secret). The frontend reads `VITE_API_URL`,
+`APPLE_KEY_ID`, and `APPLE_PRIVATE_KEY_PEM` (the `.p8` key contents; a secret). Push notifications reuse
+that same Apple key (one key with both Sign in with Apple and APNs enabled), so they read the same
+`APPLE_TEAM_ID` / `APPLE_KEY_ID` / `APPLE_PRIVATE_KEY_PEM`; the only push-specific settings are the
+non-secret `APNS_TOPIC` (the bundle id) and `APNS_HOST` (sandbox for dev/simulator, `api.push.apple.com`
+for release). Push is disabled and sends are logged until the `APPLE_*` key values are set. The frontend reads `VITE_API_URL`,
 `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_WEB_CLIENT_ID`, `VITE_GOOGLE_IOS_CLIENT_ID`, and
 `VITE_APPLE_CLIENT_ID` from `frontend/.env`; see `frontend/.env.example`. Replace every
 placeholder before any shared deployment.
