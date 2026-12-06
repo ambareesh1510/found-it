@@ -5,7 +5,7 @@ to work**; `docs/` describes **what the system is**. Do not duplicate specificat
 
 ## Where the specifications live
 
-Read [`docs/README.md`](docs/README.md) first; it indexes everything. Load the specific
+Read [`docs/specifications.md`](docs/specifications.md) first; it indexes everything. Load the specific
 documents your task touches:
 
 | Topic | File |
@@ -20,7 +20,7 @@ documents your task touches:
 | Scoped tasks and approved plans | `docs/tasks/` |
 
 **Precedence when sources conflict:** `docs/` → source code → the Figma prototype →
-root `README.md` / `install-guide.md` → `docs/Project/*.docx`. The `.docx` files are
+root `README.md` / `docs/install-guide.md` → `docs/Project/*.docx`. The `.docx` files are
 historical course deliverables; the two-sided bottom-tab navigation and the browse-first
 loser flow they describe have been **replaced**. `frontend/README.md` is the stock Vite
 template and is not authoritative about anything.
@@ -105,7 +105,5 @@ delete the note.
 
 Add these to the project README the next time it is updated (client decisions, not yet written there):
 
-- Lost search window is ±12 hours around the time the user says they lost the item, and the
-  radius is 1 mile. Both are current defaults, kept for now.
 - API host: the frontend still calls `http://localhost:8080` (the backend's Docker port). The
   client asked to keep "localhost 8000"; confirm which port is intended before writing this down.

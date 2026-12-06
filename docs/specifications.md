@@ -1,6 +1,6 @@
 # FindIt Project Documentation
 
-Authoritative specifications for the FindIt (cs3803-lost-and-found) expansion. Anything
+Authoritative specifications for the FindIt (found-it) expansion. Anything
 that contradicts these files — including `docs/Project/*.docx`, `README.md`, or
 `frontend/README.md` — is historical and does not govern implementation.
 
@@ -13,6 +13,8 @@ that contradicts these files — including `docs/Project/*.docx`, `README.md`, o
 | [design/ui-spec.md](design/ui-spec.md) | What does the UI look like and how does it behave? |
 | [design/user-flows.md](design/user-flows.md) | What are the end-to-end screen flows? |
 | [development.md](development.md) | How do I run the project and verify a change? |
+| [install-guide.md](install-guide.md) | How do I install, configure, build, and run the app? (customer-facing) |
+| [release-notes.md](release-notes.md) | What is in this release, what was fixed, and what is known to be missing? (customer-facing) |
 | [tasks/](tasks/) | Scoped implementation tasks and their approved plans. |
 
 ## The redesign in one paragraph

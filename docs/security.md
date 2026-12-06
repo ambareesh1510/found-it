@@ -69,7 +69,9 @@ The redesign's security property is procedural, not cryptographic:
 2. Results are filtered server-side; the client never receives non-matching posts.
 3. Found-item listings withhold precise detail until contact is established — the
    `detail_location` field and the second photo are the finder's verification secret and
-   must not appear in list responses.
+   must not appear in list responses. Declaration-gated search results may include
+   coordinates rounded to three decimal places for approximate map markers; exact
+   coordinates remain withheld.
 4. A finder reviewing a claim can compare it against the claimant's recorded search.
 
 Any change that lets a client enumerate found items, or that returns
@@ -129,6 +131,8 @@ as a security regression.
 All secrets come from `backend/app/.env` and `frontend/.env`, which are never committed:
 `SPRING_DATASOURCE_*`, `JWT_HMAC_SECRET_KEY`, `JWT_ES256_PRIVATE_KEY_PEM` /
 `JWT_ES256_PUBLIC_KEY_PEM`, `GOOGLE_OAUTH2_CLIENT_ID` / `_SECRET`, `BREVO_API_KEY`.
+`JWT_EXPIRATION_TIME` sets the login session length in milliseconds (`86400000` is one day). It is not secret.
+
 Native-app settings (not secret, but required): `NATIVE_ORIGINS` (the iOS web view origin, `app://localhost`
 while `server.iosScheme` is `app` in `capacitor.config.json`), `EMAIL_FROM` (the verified Brevo sender), `GOOGLE_CLIENT_IDS` (web and iOS client ids,
 comma-separated), `APPLE_BUNDLE_IDS` (the iOS bundle id). Sign in with Apple revocation also needs `APPLE_TEAM_ID`,
