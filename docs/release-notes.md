@@ -64,6 +64,7 @@ This is the first release. It lists the features, the bugs fixed during developm
 ### iOS app (Capacitor)
 - The same app runs inside an iOS shell. It uses the camera, the photo library, location, and the iOS Keychain for the session token.
 - The iOS app is built and run in Xcode. Distribution is not covered in this release (see Section 3).
+- The app icon is set in the Xcode asset catalog (1024 by 1024 pixels, opaque).
 
 ---
 
@@ -92,7 +93,6 @@ This is the first release. It lists the features, the bugs fixed during developm
 ### Not delivered in this release
 - **Notifications other than found-item match emails.** Push notifications, lost-item alerts, notification sound, and the weekly email summary can be turned on in Settings, but nothing is sent yet. The settings are saved for future use.
 - **Apple App Store and TestFlight distribution.** Not completed. We will address this in the week of December 7, 2026. Apple setup is also needed for Sign in with Apple to work in a signed build: an App ID with the Sign in with Apple capability, a Sign in with Apple key, and the Xcode signing capability.
-- **App icon.** The final icon is still in progress.
 
 ### Open defects
 - **Map on iOS.** The Google Maps key must allow the `app://localhost` referrer for the map to load in the iOS app. This was not verified on a device.
