@@ -72,6 +72,8 @@
 	<string>Found it lets you choose a photo of an item from your library.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Found it uses your location to show items near you and to place your report on the map.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Found it uses your location while the app is open to show items near you, search for lost items, and optionally keep a private location timeline on your device.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- Google sign-in (native): reversed iOS OAuth client ID, from the iOS client in Google Cloud Console. -->
