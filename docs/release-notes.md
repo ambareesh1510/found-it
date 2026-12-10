@@ -18,7 +18,7 @@ This is the first release. It lists the features, the bugs fixed during developm
 - **Login and logout.** Logout ends the session on the server.
 - **Forgot and reset password.** Reset links are emailed and expire.
 - **Google sign-in.** Works in the browser and inside the iOS app.
-- **Sign in with Apple.** Available inside the iOS app. It needs the Apple Developer setup described in Section 3.
+- **Sign in with Apple.** Available inside the iOS app. Tested in the iOS simulator.
 - **Account deletion.** Deleting the account from Settings signs the user out and removes the name, email, and photo. Posts stay visible and show as from a deleted user. Saved searches are deleted.
 
 ### Reporting items
@@ -92,7 +92,7 @@ This is the first release. It lists the features, the bugs fixed during developm
 
 ### Not delivered in this release
 - **Notifications other than found-item match emails.** Push notifications, lost-item alerts, notification sound, and the weekly email summary can be turned on in Settings, but nothing is sent yet. The settings are saved for future use.
-- **Apple App Store and TestFlight distribution.** Not completed. We will address this in the week of December 7, 2026. Apple setup is also needed for Sign in with Apple to work in a signed build: an App ID with the Sign in with Apple capability, a Sign in with Apple key, and the Xcode signing capability.
+- **Apple App Store and TestFlight distribution.** In progress. The Apple Developer setup is complete: App ID, Sign in with Apple key, and the signing capability. The build is being re-uploaded after fixes for Apple's upload checks. TestFlight testing and App Review are still to come.
 
 ### Open defects
 - **Map on iOS.** The Google Maps key must allow the `app://localhost` referrer for the map to load in the iOS app. This was not verified on a device.

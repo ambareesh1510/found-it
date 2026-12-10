@@ -58,7 +58,8 @@ export async function captureTimelinePoint(userId, now = Date.now(), verifyPermi
   const latest = points.at(-1);
   if (latest && now - latest.recordedAt < FIVE_MINUTES_MS && !verifyPermission) return false;
 
-  const coordinates = await getCurrentCoordinates();
+  // Coarse location is enough here: points are rounded to about 100 metres anyway.
+  const coordinates = await getCurrentCoordinates({ highAccuracy: false });
   if (latest && now - latest.recordedAt < FIVE_MINUTES_MS) return false;
   // Roughly city-block precision; detailed browser coordinates are not retained.
   points.push({ lat: Number(coordinates.lat.toFixed(3)), lng: Number(coordinates.lng.toFixed(3)), recordedAt: now });

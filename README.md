@@ -16,7 +16,7 @@ Found It is a lost-and-found application for the Georgia Tech community. People 
 **Accounts**
 - Registration with email verification, login, logout, and forgot or reset password
 - Google sign-in on the web and in the iOS app
-- Sign in with Apple in the iOS app (needs the Apple setup in the install guide)
+- Sign in with Apple in the iOS app
 - Account deletion from Settings
 
 **Items**
@@ -120,7 +120,7 @@ Google sign-in, Google Maps, and iOS builds each need a short setup in Google Cl
 
 The iOS app is the web app built with `npm run build`, copied into the Xcode project with `npx cap sync ios`, and run from Xcode. After any frontend change, run both commands again and press Cmd+R in Xcode.
 
-Apple App Store and TestFlight distribution is not complete. We will address it in the week of December 7, 2026. See the release notes.
+Apple App Store and TestFlight distribution is in progress. See the release notes for the current status.
 
 ## Deployment (team's hosted version)
 

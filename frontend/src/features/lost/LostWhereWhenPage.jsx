@@ -32,6 +32,7 @@ export default function LostWhereWhenPage({ user }) {
   const [mode, setMode] = useState('manual');
   const [timelineReady, setTimelineReady] = useState(() => isTimelineEnabled(user.id));
   const [timelineUnavailable, setTimelineUnavailable] = useState(false);
+  const [timelineChecking, setTimelineChecking] = useState(false);
 
   if (!LOST_CATEGORIES.includes(category)) {
     return <Navigate to="/lost" replace />;
@@ -107,9 +108,11 @@ export default function LostWhereWhenPage({ user }) {
                   name="search-mode"
                   value="timeline"
                   checked={mode === 'timeline'}
-                  disabled={timelineUnavailable}
+                  disabled={timelineUnavailable || timelineChecking}
                   onChange={async () => {
+                    if (timelineChecking) return;
                     setSearchError('');
+                    setTimelineChecking(true);
                     try {
                       setTimelineEnabled(user.id, true);
                       await captureTimelinePoint(user.id, Date.now(), true);
@@ -120,12 +123,15 @@ export default function LostWhereWhenPage({ user }) {
                       setTimelineReady(false);
                       setTimelineUnavailable(true);
                       setSearchError(error.message || 'Location access is required for Timeline search.');
+                    } finally {
+                      setTimelineChecking(false);
                     }
                   }}
                 />
                 <span>
                   <strong>Use my location history</strong>
                   <small>Search the last 24 hours within half a mile of places recorded while FindIt was open.</small>
+                  {timelineChecking && <small>Checking your location...</small>}
                   {timelineUnavailable && <small>Location permission was denied. Enable it in browser settings to try again.</small>}
                 </span>
               </label>

@@ -1,24 +1,44 @@
+/* Fit the page to the screen width of each phone. Avoid 100vw, which can be wider than the visible area. */
+html {
+  -webkit-text-size-adjust: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   padding: 0;
-  display: block !important; 
-  width: 100vw;
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  overflow-x: hidden;
   background-color: #f9f9f9;
 }
 
 #root {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 100vh;
   margin: 0;
   padding: 0;
   text-align: center;
-  max-width: none;
 }
 
 .app-container {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 100vh;
+  box-sizing: border-box;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
 }
 
 .logo {

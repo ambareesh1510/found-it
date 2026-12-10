@@ -4,7 +4,7 @@ Version 1.0, December 5, 2026
 Repository: https://github.com/ambareesh1510/found-it
 Prepared for: Ann McClellan
 
-> **Apple App Store installation is not covered in this version.** We will address the Apple App Store issue during the week of December 7, 2026, and update this document.
+> **Apple App Store and TestFlight installation are in progress and are not covered in this version.** This document will be updated when the iOS build is available through TestFlight.
 
 ---
 
@@ -294,7 +294,7 @@ npx cap sync ios
 npx cap open ios
 ```
 
-In Xcode, select the App target, open Signing & Capabilities, choose your team, select a simulator at the top, and press Cmd+R. Sign in with Apple and iOS Google sign-in need their own Apple and Google setup, which is not covered here.
+In Xcode, select the App target, open Signing & Capabilities, choose your team, select a simulator at the top, and press Cmd+R. Sign in with Apple needs an Apple Developer App ID with the Sign in with Apple capability and a Sign in with Apple key. iOS Google sign-in needs its own OAuth client. These setup steps are not covered in this guide.
 
 After any frontend change, run `npm run build` and `npx cap sync ios` again, then press Cmd+R in Xcode. The iOS app runs the copy of the web app that `cap sync` places inside the project. The hosted website is a separate copy and does not update it.
 
@@ -339,4 +339,4 @@ After any frontend change, run `npm run build` and `npx cap sync ios` again, the
 
 ## 11. Known Limitations and Updates
 
-Known limitations and open items for version 1.0 are listed in [release-notes.md](release-notes.md). This guide will be updated after the Apple App Store work in the week of December 7, 2026.
+Known limitations and open items for version 1.0 are listed in [release-notes.md](release-notes.md). This guide will be updated when the iOS build is available through TestFlight.
