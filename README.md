@@ -120,7 +120,7 @@ Google sign-in, Google Maps, and iOS builds each need a short setup in Google Cl
 
 The iOS app is the web app built with `npm run build`, copied into the Xcode project with `npx cap sync ios`, and run from Xcode. After any frontend change, run both commands again and press Cmd+R in Xcode.
 
-Apple App Store and TestFlight distribution is in progress. See the release notes for the current status.
+The iOS app is available on TestFlight for internal testers. Apple App Store distribution is not yet available. See the release notes for the current status.
 
 ## Deployment (team's hosted version)
 

@@ -4,7 +4,7 @@ Version 1.0, December 5, 2026
 Repository: https://github.com/ambareesh1510/found-it
 Prepared for: Ann McClellan
 
-> **Apple App Store and TestFlight installation are in progress and are not covered in this version.** This document will be updated when the iOS build is available through TestFlight.
+> **Apple App Store installation is not yet available.** The iOS app is on TestFlight for internal testers. This document will be updated when the app is approved for the App Store.
 
 ---
 
@@ -282,7 +282,7 @@ Then open http://localhost:5173. The frontend calls the backend at http://localh
 
 ### 8.3 iOS app (developer build, not App Store)
 
-The iOS app is the same web app inside a native shell (Capacitor). This section covers building it in Xcode for the Simulator or a development device. Distribution through TestFlight or the App Store is not covered in this version.
+The iOS app is the same web app inside a native shell (Capacitor). This section covers building it in Xcode for the Simulator or a development device. Distribution through TestFlight is for internal testers only. App Store distribution is not yet available.
 
 Requirements: a Mac with Xcode installed from the Mac App Store, and a public HTTPS backend. A phone cannot reach `localhost` on your computer, so set `VITE_API_URL` in `frontend/.env` to the public backend address.
 
@@ -339,4 +339,4 @@ After any frontend change, run `npm run build` and `npx cap sync ios` again, the
 
 ## 11. Known Limitations and Updates
 
-Known limitations and open items for version 1.0 are listed in [release-notes.md](release-notes.md). This guide will be updated when the iOS build is available through TestFlight.
+Known limitations and open items for version 1.0 are listed in [release-notes.md](release-notes.md). This guide will be updated when the iOS app is approved for the App Store.
