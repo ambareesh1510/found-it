@@ -1,8 +1,12 @@
 # Task 006 — Push notifications (APNs)
 
-**Status:** Approved 2026-11-28; backend + frontend implemented on branch `feature/push-notifications`
-(not committed). Native iOS steps (Push capability/entitlement, `.p8` key, `cap sync`, end-to-end
-testing) are **deferred until Xcode is reinstalled** — see "Native prerequisites" below.
+**Status:** Approved 2026-11-28. Backend + frontend implemented on branch `feature/push-notifications`
+(committed, `80786c7`). Native iOS wiring done 2026-12-12: APNs callbacks added to `AppDelegate.swift`,
+`App/App.entitlements` created with `aps-environment` and wired into both build configs, `cap sync ios`
+run. Apple Developer portal has APNs enabled on the App ID and key `38D58YKNP5`; `APPLE_*` creds set in
+local `.env`. **Remaining (owner-only):** build/run on a physical device via Xcode (signing), push the
+branch + merge to `main`, set `APPLE_*` on the deployed backend (with `APNS_HOST=https://api.push.apple.com`
+for TestFlight/App Store), redeploy, and run the end-to-end test.
 
 **Implemented so far (all `./mvnw test` green, 220 tests; `npm run lint`/`build` green):**
 `device_tokens` table + entity/repo, `PushService` + `ApnsPushSender` (APNs over HTTP/2 + ES256
